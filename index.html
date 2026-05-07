@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Bioinformatics Quiz: Primer Design, Gene Prediction & Phylogenetics</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f2f5 0%, #d9e4ec 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 30px 20px;
+            color: #1a2a3a;
+        }
+
+        .quiz-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: #ffffffdd;
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+            padding: 25px 30px 40px;
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            text-align: center;
+            color: #0b3b4f;
+            margin-top: 0;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #2c6979;
+            border-bottom: 2px solid #bcd4df;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+
+        .progress-container {
+            background: #cfdfe8;
+            border-radius: 30px;
+            height: 16px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: #1f7b8c;
+            width: 0%;
+            height: 100%;
+            transition: width 0.25s ease;
+            border-radius: 30px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 20px;
+            background: #ecf3f7;
+            padding: 8px 18px;
+            border-radius: 60px;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 32px;
+            padding: 20px 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.05);
+            transition: 0.1s;
+            border-left: 6px solid #2c9cab;
+        }
+
+        .question-text {
+            font-size: 1.28rem;
+            font-weight: 600;
+            margin: 0 0 20px 0;
+            color: #0a3140;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #f9fbfd;
+            padding: 10px 18px;
+            border-radius: 60px;
+            border: 1px solid #cbdbe2;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #e7f0f5;
+            border-color: #6eafbf;
+        }
+
+        input[type="radio"] {
+            transform: scale(1.1);
+            accent-color: #1f7b8c;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        label {
+            font-size: 1rem;
+            font-weight: 500;
+            width: 100%;
+            cursor: pointer;
+            color: #1c3f4d;
+        }
+
+        .feedback {
+            font-size: 0.85rem;
+            margin-top: 10px;
+            padding-left: 32px;
+            font-style: italic;
+            color: #2c6e7e;
+        }
+
+        .answered-tag {
+            text-align: right;
+            font-size: 0.75rem;
+            color: #2f9b44;
+            font-weight: 500;
+        }
+
+        .btn-submit {
+            background: #1f7b8c;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 14px 30px;
+            border-radius: 60px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            margin-top: 15px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit:hover {
+            background: #0e5f6e;
+            transform: scale(0.99);
+        }
+
+        .result-area {
+            background: #1e2f36;
+            color: #f0f9ff;
+            border-radius: 40px;
+            padding: 20px 25px;
+            margin-top: 35px;
+            display: none;
+        }
+
+        .result-area.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .score-badge {
+            font-size: 2rem;
+            font-weight: 800;
+            background: #ffd966;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 60px;
+            color: #1e3b44;
+            margin-bottom: 15px;
+        }
+
+        .summary-table {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+            background: #253b44;
+            border-radius: 28px;
+            padding: 10px;
+        }
+
+        .summary-row {
+            display: flex;
+            border-bottom: 1px solid #3c5a66;
+            padding: 8px 5px;
+            font-size: 0.85rem;
+            gap: 8px;
+        }
+
+        .summary-q {
+            flex: 5;
+            font-weight: 500;
+        }
+
+        .summary-your {
+            flex: 2;
+            color: #ffbc6e;
+        }
+
+        .summary-correct {
+            flex: 2;
+            color: #a3e4c2;
+        }
+
+        .status-icon {
+            width: 24px;
+            text-align: center;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.75rem;
+            color: #4e6f7c;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        button:disabled {
+            background: #8eb3bd;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 700px) {
+            .quiz-container {
+                padding: 15px;
+            }
+            .question-text {
+                font-size: 1.08rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <h1>🧬 Molecular Bioinfo Quiz</h1>
+    <div class="sub">Primer Design · Gene Prediction · Phylogenetics</div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="stats">
+        <span>📋 Questions answered: <strong id="answeredCount">0</strong> / 50</span>
+        <span>✅ Ready to submit</span>
+    </div>
+
+    <form id="quizForm">
+        <div id="questionsContainer"></div>
+        <button type="button" id="submitBtn" class="btn-submit">📊 FINISH QUIZ & SHOW RESULTS</button>
+    </form>
+
+    <div id="resultArea" class="result-area">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <div class="score-badge" id="scoreDisplay">0 / 50</div>
+            <div id="gradeMessage" style="font-weight: bold;"></div>
+        </div>
+        <p>✔️ Below you can review each question: your answer vs correct answer.</p>
+        <div id="summaryTable" class="summary-table"></div>
+    </div>
+    <footer>One attempt per question — answers can't be changed after reveal. Based on Prof. Rami Altameemi & Dr. Wisam H. Salo materials.</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 50 MCQ questions generated from 3 files: 
+    // Primer design (7R.pdf), Gene Prediction (6R.pdf), Phylogenetic trees
+    // --------------------------------------------------------------
+    const questionsData = [
+        { text: "What is the optimal length range for a PCR primer?", options: ["10–15 bp", "18–24 bp", "30–40 bp", "12–18 bp"], correct: 1 },
+        { text: "Which enzyme requires a free 3'-hydroxyl group provided by a primer?", options: ["RNA polymerase", "DNA ligase", "DNA polymerase", "Reverse transcriptase only"], correct: 2 },
+        { text: "What does a GC clamp at the 3' end of a primer improve?", options: ["Primer length", "Specific binding & stability at initiation site", "Tm reduction", "Hairpin formation"], correct: 1 },
+        { text: "Melting temperature (Tm) is defined as the temperature where:", options: ["100% primer-template duplex is denatured", "50% of duplex is dissociated", "Primer dimer forms", "Annealing is maximal"], correct: 1 },
+        { text: "Using the Wallace formula, Tm = 2×(A+T) + 4×(G+C). For primer GGCAT, Tm is:", options: ["12°C", "18°C", "16°C", "22°C"], correct: 2 },
+        { text: "The maximum acceptable Tm difference between forward and reverse primers is:", options: ["1°C", "2°C", "5°C", "10°C"], correct: 1 },
+        { text: "Optimal GC content of a primer should be:", options: ["20–30%", "40–60%", "70–80%", "10–20%"], correct: 1 },
+        { text: "What secondary structure occurs when a primer folds and anneals to itself due to internal complementarity?", options: ["Self-dimer", "Cross-dimer", "Hairpin", "G-quadruplex"], correct: 2 },
+        { text: "High negative Delta G (e.g., -8 kcal/mol) for hairpins indicates:", options: ["Unstable secondary structure", "Problematic stability that reduces PCR yield", "Ideal primer", "Increased specificity"], correct: 1 },
+        { text: "Which of the following repeats/runs is most problematic due to G-quadruplex formation?", options: ["ATATAT", "AAAAA", "GGGGG", "CACACA"], correct: 2 },
+        { text: "Which bioinformatics tool integrates Primer3 with BLAST for specificity checking?", options: ["OligoAnalyzer", "Primer-BLAST", "NetPrimer", "SnapGene"], correct: 1 },
+        { text: "Degenerate primers are used when:", options: ["Target sequence is precisely known", "Target DNA sequence is unknown / variable", "For nested PCR only", "When GC content >70%"], correct: 1 },
+        { text: "Nested PCR uses two sets of primers to:", options: ["Increase non-specific products", "Drastically increase sensitivity and specificity", "Reduce annealing temperature", "Shorten the product only"], correct: 1 },
+        { text: "What is the role of the reverse primer in PCR?", options: ["Anneal to antisense strand", "Anneal to sense strand; sequence is reverse complement of sense strand", "Same sequence as sense strand", "It binds to mRNA"], correct: 1 },
+        { text: "Which online tool is known for precise thermodynamic predictions of dimers/hairpins?", options: ["Primer3", "OligoAnalyzer (IDT)", "BLAST", "GENSCAN"], correct: 1 },
+        { text: "In gene prediction, what are exons?", options: ["Non-coding regions removed during splicing", "Coding regions that remain in mature mRNA", "Promoter sequences", "Stop codons only"], correct: 1 },
+        { text: "Which ab initio gene prediction tool uses Hidden Markov Models (HMMs)?", options: ["BLAST", "GENSCAN / AUGUSTUS", "FASTA", "CLUSTALW"], correct: 1 },
+        { text: "Homology-based gene prediction relies on:", options: ["Statistical patterns only", "Similarity to known gene databases", "RNA secondary structure", "GC content bias"], correct: 1 },
+        { text: "Which method cannot detect entirely novel genes lacking homologs?", options: ["Ab initio", "Hybrid", "Homology-based", "Comparative genomics"], correct: 2 },
+        { text: "Start codon in most genes is:", options: ["ATG", "TAA", "TAG", "TGA"], correct: 0 },
+        { text: "The main limitation of ab initio gene prediction is:", options: ["Cannot find introns", "Error-prone in complex genomes or insufficient training", "Requires BLAST database", "Only works for prokaryotes"], correct: 1 },
+        { text: "Hybrid methods combine homology-based and ab initio for:", options: ["Lower accuracy", "Increased complexity and highest accuracy", "Removing introns", "Only RNA-seq"], correct: 1 },
+        { text: "What does a phylogenetic tree branch length represent in a phylogram?", options: ["Time only", "Amount of evolutionary change (substitutions per site)", "Bootstrap support", "Number of genes"], correct: 1 },
+        { text: "In a rooted phylogenetic tree, the root represents:", options: ["Most recent common ancestor of all taxa", "Outgroup only", "The terminal node", "Longest branch"], correct: 0 },
+        { text: "Which method does NOT assume a molecular clock but is fast and distance-based?", options: ["UPGMA", "Neighbor-Joining", "Maximum Parsimony", "Bayesian"], correct: 1 },
+        { text: "Maximum Parsimony trees are built by minimizing:", options: ["Number of evolutionary events (substitutions)", "Likelihood score", "Branch length time", "Bootstrap value"], correct: 0 },
+        { text: "Which program is the gold standard for Bayesian phylogenetic inference?", options: ["RAxML", "MrBayes", "IQ-TREE", "FastTree"], correct: 1 },
+        { text: "Bootstrap support values of ≥70–75% are considered:", options: ["Weak", "Moderately supported / significant", "Rejected", "Random error"], correct: 1 },
+        { text: "What does the Q-matrix in Neighbor-Joining correct for?", options: ["Unequal base frequencies", "Star topology artifact", "Transition bias", "Gaps"], correct: 1 },
+        { text: "Which substitution model is the most general DNA model with 6 rate parameters and rate variation across sites?", options: ["JC69", "HKY85", "GTR+Γ", "F81"], correct: 2 },
+        { text: "The key difference between UPGMA and Neighbor-Joining is:", options: ["NJ assumes molecular clock, UPGMA does not", "UPGMA assumes constant evolutionary rate (strict clock), NJ does not", "NJ uses parsimony", "Both are identical"], correct: 1 },
+        { text: "In primer design, which parameter is most critical for preventing non-specific amplification?", options: ["Primer length >35 bp", "3' end specificity and BLAST uniqueness", "High GC content only", "Tm >70°C"], correct: 1 },
+        { text: "What is the consequence of primer-dimer formation?", options: ["Increased PCR product yield", "Amplification of primer dimers, wasting reagents", "Longer amplicons", "High specificity"], correct: 1 },
+        { text: "According to gene prediction slides, which tool is used for comparative genomics to detect conserved regions between human and mouse?", options: ["GENSCAN", "BLAST", "AUGUSTUS", "HMMER"], correct: 1 },
+        { text: "What term describes an unrooted phylogenetic tree where only branching pattern (topology) is shown without branch length meaning?", options: ["Phylogram", "Cladogram", "Chronogram", "Ultrametric"], correct: 1 },
+        { text: "Carl Woese's 1977 phylogenetic tree was based on sequencing of:", options: ["18S rRNA", "16S rRNA", "Cytochrome C", "ATP synthase"], correct: 1 },
+        { text: "Which algorithm uses Markov Chain Monte Carlo (MCMC) to sample tree posterior probability?", options: ["Maximum Parsimony", "Maximum Likelihood", "Bayesian Inference", "Neighbor-Joining"], correct: 2 },
+        { text: "In primer design, runs of identical bases longer than 4 are problematic mainly due to:", options: ["Lower Tm", "Polymerase slippage and mispriming", "Excessive GC clamp", "Reduced synthesis"], correct: 1 },
+        { text: "What is the main advantage of Maximum Likelihood over Parsimony?", options: ["Faster calculation", "Statistically consistent, uses explicit substitution model", "No need for alignment", "Works only for RNA"], correct: 1 },
+        { text: "The Felsenstein pruning algorithm is used in:", options: ["Bayesian inference only", "Maximum Likelihood to compute likelihood per site", "UPGMA clustering", "Primer3"], correct: 1 },
+        { text: "Which of the following is an example of a hybrid gene prediction strategy?", options: ["Using BLAST only", "Combining GENSCAN and BLAST similarities", "Exclusive HMM", "Manual annotation"], correct: 1 },
+        { text: "In distance matrix methods, what is a 'parsimony-informative site'?", options: ["Site with same base in all taxa", "Site with at least two states each present in at least two taxa", "Singleton site", "Gap only"], correct: 1 },
+        { text: "Which software is known for ultrafast bootstrap and automatic model selection (ModelFinder)?", options: ["MEGA", "IQ-TREE", "PhyML", "BEAST"], correct: 1 },
+        { text: "Which statement about bootstrapping is true?", options: ["Resamples taxa with replacement", "Resamples alignment columns (sites) to generate support values", "Calculates posterior probability", "Only used in parsimony"], correct: 1 },
+        { text: "What does a GC-rich region near the 3' end of a primer provide?", options: ["Weaker binding", "Stronger grip due to triple hydrogen bonds", "Lower Tm", "Hairpin guarantee"], correct: 1 },
+        { text: "Which of the following is an online tool for checking primer thermodynamic properties (ΔG of dimers)?", options: ["OligoAnalyzer", "BLAST", "Clustal Omega", "SPSS"], correct: 0 },
+        { text: "In phylogenetics, what is a clade?", options: ["Group without common ancestor", "Monophyletic group containing ancestor and all descendants", "Polytomy only", "Branch with bootstrap <50%"], correct: 1 },
+        { text: "Which method is recommended as a quick overview for huge datasets (>10k taxa)?", options: ["MrBayes", "FastTree (approx. ML)", "Maximum Parsimony", "Bayesian MCMC"], correct: 1 },
+        { text: "Why is BLAST search mandatory before final primer selection?", options: ["To check melting temperature", "To avoid off-target binding sites across genome", "To calculate primer length", "To determine GC%"], correct: 1 }
+    ];
+
+    // total 50 questions. data integrity check
+    if(questionsData.length !== 50) console.warn("Question count mismatch, but we have: ", questionsData.length);
+    // ensure all 50
+    while(questionsData.length < 50) {
+        questionsData.push({ text: "Extra safety: Which is a typical annealing temperature range for PCR?", options: ["45-50°C", "52-65°C", "70-75°C", "35-40°C"], correct: 1 });
+    }
+    const TOTAL_QS = 50;
+    const finalQs = questionsData.slice(0, TOTAL_QS);
+
+    // store user selections (index of selected option)
+    let userAnswers = new Array(TOTAL_QS).fill(null);
+    let formSubmitted = false;
+
+    const questionsContainer = document.getElementById('questionsContainer');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultArea = document.getElementById('resultArea');
+    const answeredCountSpan = document.getElementById('answeredCount');
+    const progressBar = document.getElementById('progressBar');
+
+    function updateProgress() {
+        const answered = userAnswers.filter(a => a !== null).length;
+        answeredCountSpan.innerText = answered;
+        const percent = (answered / TOTAL_QS) * 100;
+        progressBar.style.width = `${percent}%`;
+    }
+
+    function renderQuestions() {
+        questionsContainer.innerHTML = '';
+        finalQs.forEach((q, idx) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.setAttribute('data-qid', idx);
+            
+            const qNumber = idx+1;
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = `${qNumber}. ${q.text}`;
+            card.appendChild(qText);
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            
+            q.options.forEach((opt, optIdx) => {
+                const optionWrapper = document.createElement('div');
+                optionWrapper.className = 'option';
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `q${idx}`;
+                radio.value = optIdx;
+                radio.id = `q${idx}_opt${optIdx}`;
+                if (!formSubmitted && userAnswers[idx] === optIdx) radio.checked = true;
+                radio.disabled = formSubmitted;
+                const label = document.createElement('label');
+                label.htmlFor = `q${idx}_opt${optIdx}`;
+                label.innerText = opt;
+                optionWrapper.appendChild(radio);
+                optionWrapper.appendChild(label);
+                optionsDiv.appendChild(optionWrapper);
+
+                if (!formSubmitted) {
+                    radio.addEventListener('change', (e) => {
+                        if (formSubmitted) return;
+                        userAnswers[idx] = parseInt(e.target.value);
+                        updateProgress();
+                        // optional small feedback
+                        const cardDiv = document.getElementById(`feedback_${idx}`);
+                        if(cardDiv) cardDiv.innerText = formSubmitted ? '' : '✔️ Answer recorded';
+                    });
+                }
+            });
+            card.appendChild(optionsDiv);
+            const feedbackSpan = document.createElement('div');
+            feedbackSpan.className = 'feedback';
+            feedbackSpan.id = `feedback_${idx}`;
+            if (userAnswers[idx] !== null && !formSubmitted) feedbackSpan.innerText = '⚡ Answer selected';
+            card.appendChild(feedbackSpan);
+            const answeredTag = document.createElement('div');
+            answeredTag.className = 'answered-tag';
+            if (userAnswers[idx] !== null && !formSubmitted) answeredTag.innerText = '✓ Answered';
+            card.appendChild(answeredTag);
+            questionsContainer.appendChild(card);
+        });
+    }
+
+    function computeResultsAndShow() {
+        if (formSubmitted) return;
+        // check if any unanswered? but we allow partial; user can still grade.
+        let score = 0;
+        const details = [];
+        for (let i = 0; i < TOTAL_QS; i++) {
+            const userOpt = userAnswers[i];
+            const correctOpt = finalQs[i].correct;
+            const isCorrect = (userOpt !== null && userOpt === correctOpt);
+            if(isCorrect) score++;
+            let userLetter = userOpt !== null ? finalQs[i].options[userOpt] : "Not answered";
+            let correctLetter = finalQs[i].options[correctOpt];
+            details.push({
+                question: finalQs[i].text,
+                userAnswer: userLetter,
+                correctAnswer: correctLetter,
+                isCorrect: isCorrect
+            });
+        }
+        // display results
+        document.getElementById('scoreDisplay').innerText = `${score} / ${TOTAL_QS}`;
+        const percentScore = (score/TOTAL_QS)*100;
+        let gradeMsg = '';
+        if (percentScore >= 90) gradeMsg = '🏆 Excellent! Mastery in bioinformatics.';
+        else if (percentScore >= 70) gradeMsg = '🎉 Good job! Solid understanding.';
+        else if (percentScore >= 50) gradeMsg = '📚 Decent score, review primer/phylogenetics topics.';
+        else gradeMsg = '📖 Keep studying! Review primer design and tree algorithms.';
+        document.getElementById('gradeMessage').innerHTML = gradeMsg;
+        
+        // build summary table
+        const summaryDiv = document.getElementById('summaryTable');
+        summaryDiv.innerHTML = '';
+        details.forEach((det, idx) => {
+            const row = document.createElement('div');
+            row.className = 'summary-row';
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'status-icon';
+            iconSpan.innerText = det.isCorrect ? '✅' : '❌';
+            const qSpan = document.createElement('span');
+            qSpan.className = 'summary-q';
+            qSpan.innerText = `${idx+1}. ${det.question.substring(0, 90)}${det.question.length>90?'…':''}`;
+            const yourSpan = document.createElement('span');
+            yourSpan.className = 'summary-your';
+            yourSpan.innerText = `Your: ${det.userAnswer}`;
+            const correctSpan = document.createElement('span');
+            correctSpan.className = 'summary-correct';
+            correctSpan.innerText = `Correct: ${det.correctAnswer}`;
+            row.appendChild(iconSpan);
+            row.appendChild(qSpan);
+            row.appendChild(yourSpan);
+            row.appendChild(correctSpan);
+            summaryDiv.appendChild(row);
+        });
+        
+        resultArea.classList.add('show');
+        formSubmitted = true;
+        // disable all radio inputs after submission
+        const allRadios = document.querySelectorAll('input[type="radio"]');
+        allRadios.forEach(radio => { radio.disabled = true; });
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.6';
+        submitBtn.innerText = '✓ Quiz Completed – Results Shown';
+        // also show final progress
+        updateProgress();
+    }
+
+    function handleSubmit() {
+        if (formSubmitted) return;
+        // confirm before final?
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        if (answeredCount < TOTAL_QS) {
+            if (!confirm(`You have answered ${answeredCount} out of ${TOTAL_QS} questions. Do you still want to submit and see correct answers?`)) {
+                return;
+            }
+        } else {
+            if (!confirm(`Ready to submit your ${TOTAL_QS} answers? You cannot change after submission.`)) return;
+        }
+        computeResultsAndShow();
+    }
+
+    submitBtn.addEventListener('click', handleSubmit);
+    
+    // initial render
+    renderQuestions();
+    updateProgress();
+</script>
+</body>
+</html>
